@@ -128,6 +128,7 @@ fun HomeTab(
     openSettings: () -> Unit,
     openProfile: () -> Unit,
     contentPadding: PaddingValues,
+    openCards: () -> Unit = {},
 ) {
     val vm: HomeViewModel = viewModel()
     val ui by vm.ui.collectAsState()
@@ -227,6 +228,8 @@ fun HomeTab(
                                     }
                                 }
                             }
+                            Spacer(Modifier.height(12.dp))
+                            CardsEntryStrip(g.yen, onOpen = openCards)
                         }
                     }
                 }

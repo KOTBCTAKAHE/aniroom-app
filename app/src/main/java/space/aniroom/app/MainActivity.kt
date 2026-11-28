@@ -89,9 +89,20 @@ class MainActivity : ComponentActivity() {
         if (!code.isNullOrBlank()) PendingNav.room.value = code
     }
 
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent?): Boolean {
+        space.aniroom.app.util.UserActivity.mark()
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent?): Boolean {
+        space.aniroom.app.util.UserActivity.mark()
+        return super.dispatchKeyEvent(event)
+    }
+
     private val pipReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context?, intent: Intent?) {
             val action = intent?.getIntExtra(PipState.EXTRA, 0) ?: return
+            space.aniroom.app.util.UserActivity.mark()
             PipState.onAction?.invoke(action)
         }
     }

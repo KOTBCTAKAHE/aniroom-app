@@ -128,7 +128,14 @@ fun AppRoot() {
                     openUser = { nav.navigate("user/$it") },
                     openSettings = { nav.navigate("settings") },
                     openSection = { nav.navigate("settings/$it") },
+                    openCards = { tab -> nav.navigate(if (tab != null) "cards?tab=$tab" else "cards") { launchSingleTop = true } },
                 )
+            }
+            composable(
+                "cards?tab={tab}",
+                arguments = listOf(navArgument("tab") { type = NavType.StringType; nullable = true; defaultValue = null }),
+            ) { entry ->
+                space.aniroom.app.ui.screens.CardsScreen(onBack = { nav.popBackStack() }, initialTab = entry.arguments?.getString("tab"))
             }
             composable(
                 "room/{code}",
@@ -143,7 +150,7 @@ fun AppRoot() {
                 "user/{id}?tab={tab}",
                 arguments = listOf(navArgument("id") { type = NavType.IntType }, navArgument("tab") { type = NavType.StringType; nullable = true; defaultValue = null }),
             ) { entry ->
-                ProfileScreen(entry.arguments?.getInt("id") ?: 0, isTab = false, initialTab = when (entry.arguments?.getString("tab")) { "badges" -> 1; "leaderboard" -> 3; "recap" -> 4; else -> 0 }, openUser = { nav.navigate("user/$it") }, onBack = { nav.popBackStack() }, openSettings = { nav.navigate("settings") }, openWardrobe = { nav.navigate("settings/WARDROBE") })
+                ProfileScreen(entry.arguments?.getInt("id") ?: 0, isTab = false, initialTab = when (entry.arguments?.getString("tab")) { "badges" -> 1; "leaderboard" -> 3; "recap" -> 4; else -> 0 }, openUser = { nav.navigate("user/$it") }, onBack = { nav.popBackStack() }, openSettings = { nav.navigate("settings") }, openWardrobe = { nav.navigate("settings/WARDROBE") }, openCards = { nav.navigate("cards?tab=collection") { launchSingleTop = true } })
             }
             composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
             composable("settings/{section}") { entry -> SettingsScreen(onBack = { nav.popBackStack() }, initial = entry.arguments?.getString("section")) }
@@ -161,7 +168,7 @@ fun AppRoot() {
 private enum class Tab(val label: String) { HOME("Главная"), FRIENDS("Друзья"), ALERTS("Новое"), PROFILE("Профиль") }
 
 @Composable
-private fun MainScreen(openRoom: (String) -> Unit, openUser: (Int) -> Unit, openSettings: () -> Unit, openSection: (String) -> Unit) {
+private fun MainScreen(openRoom: (String) -> Unit, openUser: (Int) -> Unit, openSettings: () -> Unit, openSection: (String) -> Unit, openCards: (String?) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     val user by Session.user.collectAsState()
     val unread = UserHub.items.collectAsState().value.count { !it.isRead }
@@ -189,10 +196,10 @@ private fun MainScreen(openRoom: (String) -> Unit, openUser: (Int) -> Unit, open
             modifier = Modifier.fillMaxSize(),
         ) { current ->
             when (current) {
-                Tab.HOME -> HomeTab(openRoom, openSettings, openProfile = { tab = Tab.PROFILE }, contentPadding = padding)
+                Tab.HOME -> HomeTab(openRoom, openSettings, openProfile = { tab = Tab.PROFILE }, contentPadding = padding, openCards = { openCards(null) })
                 Tab.FRIENDS -> FriendsTab(openUser, openRoom, padding)
                 Tab.ALERTS -> NotificationsTab(openRoom, openProfile = { tab = Tab.PROFILE }, openFriends = { tab = Tab.FRIENDS }, contentPadding = padding)
-                Tab.PROFILE -> ProfileScreen(user?.id ?: 0, isTab = true, onBack = { tab = Tab.HOME }, openSettings = openSettings, contentPadding = padding, openWardrobe = { openSection("WARDROBE") }, openEditor = { openSection("PROFILE") }, openUser = openUser)
+                Tab.PROFILE -> ProfileScreen(user?.id ?: 0, isTab = true, onBack = { tab = Tab.HOME }, openSettings = openSettings, contentPadding = padding, openWardrobe = { openSection("WARDROBE") }, openEditor = { openSection("PROFILE") }, openUser = openUser, openCards = { openCards("collection") })
             }
         }
         BottomBar(tab, unread, Modifier.align(Alignment.BottomCenter)) { tab = it }

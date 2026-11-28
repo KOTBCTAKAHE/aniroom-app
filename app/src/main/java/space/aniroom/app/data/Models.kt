@@ -407,6 +407,7 @@ data class GameMe(
     val titleKey: String? = null,
     val equipped: Equipped = Equipped(),
     val catalog: Catalog = Catalog(),
+    val yen: Int? = null,
 )
 
 @Serializable
@@ -611,3 +612,89 @@ data class AnimeChoice(
 
 /** Locally generated lines in the room feed. */
 data class SystemNotice(val id: String, val text: String, val createdAt: Long = System.currentTimeMillis())
+
+@Serializable
+data class WatchNotCounted(val reason: String? = null, val message: String? = null)
+
+// ---------------------------------------------------------------------------- character cards
+
+@Serializable
+data class TradingCardData(
+    val id: Int = 0,
+    val titleId: String = "",
+    val title: String? = null,
+    val name: String = "",
+    val nameEn: String = "",
+    val image: String? = null,
+    val role: String = "supporting",
+    val rarity: String = "common",
+    val rarityRu: String = "",
+    val count: Int = 0,
+    val dust: Int = 0,
+    val new: Boolean = false,
+)
+
+@Serializable
+data class CardTitleTile(
+    val id: String = "",
+    val name: String = "",
+    val nameEn: String = "",
+    val poster: String? = null,
+    val accent: String? = null,
+    val ready: Boolean = true,
+    val cardsTotal: Int = 0,
+    val owned: Int = 0,
+    val byRarity: Map<String, Int> = emptyMap(),
+    val cover: List<String?> = emptyList(),
+)
+
+@Serializable
+data class DailyPack(val available: Boolean = false, val nextAt: String? = null, val size: Int = 3)
+
+@Serializable
+data class Pity(val current: Int = 0, val max: Int = 10)
+
+@Serializable
+data class CardsCatalog(
+    val yen: Int = 0,
+    val welcomeBonus: Int = 0,
+    val packPrice: Int = 100,
+    val packSize: Int = 5,
+    val daily: DailyPack = DailyPack(),
+    val pity: Pity = Pity(),
+    val ownedTotal: Int = 0,
+    val cardsTotal: Int = 0,
+    val duplicates: Int = 0,
+    val titles: List<CardTitleTile> = emptyList(),
+)
+
+@Serializable
+data class CardTitleSet(
+    val id: String = "",
+    val name: String = "",
+    val poster: String? = null,
+    val accent: String? = null,
+    val cards: List<TradingCardData> = emptyList(),
+)
+
+@Serializable
+data class PackResult(
+    val cards: List<TradingCardData> = emptyList(),
+    val yen: Int = 0,
+    val pity: Pity = Pity(),
+    val pityHit: Boolean = false,
+    val kind: String = "title",
+)
+
+@Serializable
+data class CardsSummary(
+    val showcase: List<TradingCardData> = emptyList(),
+    val ownedTotal: Int = 0,
+    val cardsTotal: Int = 0,
+    val byRarity: Map<String, Int> = emptyMap(),
+    val cards: List<TradingCardData> = emptyList(),
+    val cardIds: List<Int> = emptyList(),
+)
+
+@Serializable
+data class DustResult(val gained: Int = 0, val removed: Int = 0, val yen: Int = 0)

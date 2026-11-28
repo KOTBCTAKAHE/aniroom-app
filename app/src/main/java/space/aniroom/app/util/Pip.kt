@@ -22,6 +22,11 @@ object PipState {
     const val ACTION_TOGGLE = 1
     const val ACTION_SYNC = 2
     const val ACTION_REACT = 3
+    const val ACTION_HERE = 4
+
+    /** «Вы ещё смотрите?» is open: the PiP window shows a «Я тут» button. */
+    @Volatile
+    var asking: Boolean = false
 
     val inPip = MutableStateFlow(false)
 
@@ -73,6 +78,7 @@ object PipState {
             return RemoteAction(Icon.createWithResource(context, icon), title, title, pending)
         }
         val list = mutableListOf<RemoteAction>()
+        if (asking) list += action(ACTION_HERE, R.drawable.ic_pip_here, "Я тут")
         list += action(ACTION_REACT, R.drawable.ic_pip_fire, "Реакция")
         list += if (owner) {
             if (playing) action(ACTION_TOGGLE, R.drawable.ic_pip_pause, "Пауза") else action(ACTION_TOGGLE, R.drawable.ic_pip_play, "Смотреть")

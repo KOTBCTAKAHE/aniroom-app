@@ -112,6 +112,14 @@ interface AniApi {
     @GET("rooms/history") suspend fun history(): List<Room>
     @GET("rooms/public") suspend fun publicRooms(): List<Room>
 
+    @GET("cards/catalog") suspend fun cardsCatalog(): CardsCatalog
+    @GET("cards/titles/{id}") suspend fun cardsTitle(@Path("id") titleId: String): CardTitleSet
+    @POST("cards/open") suspend fun openPack(@Body body: JsonObject): PackResult
+    @POST("cards/dust") suspend fun dustDuplicates(@Body body: JsonObject): DustResult
+    @GET("cards/me") suspend fun myCards(): CardsSummary
+    @PUT("cards/me/showcase") suspend fun setCardShowcase(@Body body: JsonObject): CardsSummary
+    @GET("cards/users/{id}") suspend fun userCards(@Path("id") userId: Int): CardsSummary
+
     @GET("stickers") suspend fun stickers(): List<Sticker>
     @Multipart
     @POST("stickers")

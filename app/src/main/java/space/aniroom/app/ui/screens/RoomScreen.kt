@@ -215,10 +215,12 @@ fun RoomScreen(code: String, onBack: () -> Unit, openUser: (Int) -> Unit) {
                 PipState.ACTION_TOGGLE -> if (!vm.togglePlay()) vm.syncToHost()
                 PipState.ACTION_SYNC -> vm.syncToHost()
                 PipState.ACTION_REACT -> vm.sendReaction("fire")
+                PipState.ACTION_HERE -> vm.confirmWatching()
             }
         }
-        onDispose { PipState.onAction = null }
+        onDispose { PipState.onAction = null; PipState.asking = false }
     }
+    LaunchedEffect(vm) { vm.pipRefresh.collect { PipState.update(activity, PipState.eligible) } }
     // Leaving the app without PiP (or closing the PiP window) pauses locally; coming back re-syncs.
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, vm) {
@@ -291,11 +293,13 @@ fun RoomScreen(code: String, onBack: () -> Unit, openUser: (Int) -> Unit) {
     if (isFull) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             PlayerArea(vm, ui, progress, isFull = true, onToggleFull = ::exitFull, onBack = ::exitFull, modifier = Modifier.fillMaxSize(), openUser = openUser)
+            WatchPresenceCheck(ui.stillHere, compact = true, onConfirm = vm::confirmWatching)
         }
         return
     }
 
     val m = Manga.colors
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(m.paper)) {
         Box(Modifier.background(Color.Black).statusBarsPadding()) {
             PlayerArea(
@@ -310,6 +314,8 @@ fun RoomScreen(code: String, onBack: () -> Unit, openUser: (Int) -> Unit) {
             ResumePrompt(vm, ui)
             RoomTabs(vm, ui, openUser)
         }
+    }
+    WatchPresenceCheck(ui.stillHere, compact = false, onConfirm = vm::confirmWatching)
     }
 }
 

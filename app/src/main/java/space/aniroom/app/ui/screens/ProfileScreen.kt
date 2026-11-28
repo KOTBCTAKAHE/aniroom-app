@@ -121,6 +121,7 @@ fun ProfileScreen(
     openEditor: () -> Unit = openSettings,
     initialTab: Int = 0,
     openUser: (Int) -> Unit = {},
+    openCards: () -> Unit = {},
 ) {
     var selectedBadge by remember { mutableStateOf<Badge?>(null) }
     selectedBadge?.let { b -> BadgeModal(b) { selectedBadge = null } }
@@ -306,6 +307,9 @@ fun ProfileScreen(
         }
         when (tab) {
             0 -> {
+                item(key = "cards-showcase") {
+                    ProfileCardShowcase(userId, isOwn = isMe, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), openCollection = openCards)
+                }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(LIST_STATUSES) { (key, label) ->

@@ -113,6 +113,8 @@ data class RoomUi(
     val resumeAt: Double? = null,
     val ownerPaused: Boolean = false,
     val syncCooldown: Int = 0,
+    /** Anti-cheat: the server asked «Вы ещё смотрите?» and stopped counting watch time. */
+    val stillHere: Boolean = false,
 )
 
 data class PlayerProgress(
@@ -377,6 +379,17 @@ class RoomViewModel(app: Application, val roomCode: String) : AndroidViewModel(a
         }
         s.onJson<ReactionsPayload>("message_reactions") { p ->
             _ui.update { state -> state.copy(messages = state.messages.map { if (it.id == p.messageId) it.copy(reactions = p.reactions) else it }) }
+        }
+        // anti-cheat
+        s.on("watch:still_here") {
+            if (_ui.value.stillHere) return@on
+            _ui.update { it.copy(stillHere = true) }
+            space.aniroom.app.util.Sounds.stamp("rare")
+            refreshPip()
+        }
+        s.onJson<space.aniroom.app.data.WatchNotCounted>("watch:not_counted") { p ->
+            if (p.reason == "afk") return@onJson // the dialog already says it
+            p.message?.takeIf { it.isNotBlank() }?.let { pushNotice("⏱ $it") }
         }
         s.on("session_revoked") { Session.signOut("Сессия завершена, войди снова") }
         s.on("account_banned") { Session.signOut("Аккаунт заблокирован") }
@@ -675,6 +688,7 @@ class RoomViewModel(app: Application, val roomCode: String) : AndroidViewModel(a
                 "visible" to UserHub.isForeground,
                 "ping_ms" to _ui.value.pingMs,
                 "downlink" to null,
+                "active" to space.aniroom.app.util.UserActivity.consume(),
             ),
         )
     }
@@ -1135,6 +1149,22 @@ class RoomViewModel(app: Application, val roomCode: String) : AndroidViewModel(a
             .onSuccess { pushNotice("Приглашение отправлено: $name") }
             .onFailure { pushNotice(it.message ?: "Не удалось пригласить") }
     }
+
+    /** «Да, я тут» — the server resumes counting watch time. */
+    fun confirmWatching() {
+        space.aniroom.app.util.UserActivity.mark()
+        socket?.emit("watch_ack", obj())
+        _ui.update { it.copy(stillHere = false) }
+        refreshPip()
+    }
+
+    private fun refreshPip() {
+        space.aniroom.app.util.PipState.asking = _ui.value.stillHere
+        pipRefresh.tryEmit(Unit)
+    }
+
+    /** Asks the room screen to rebuild the PiP window buttons. */
+    val pipRefresh = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     fun requestSync() { socket?.emit("request_sync", obj("room_code" to roomCode)) }
 
