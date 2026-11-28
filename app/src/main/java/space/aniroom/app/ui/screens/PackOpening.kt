@@ -67,6 +67,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -208,6 +210,7 @@ fun PackOpening(
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val landscape = maxWidth > maxHeight
+            val screenH = maxHeight
             if (stage != Stage.DEALT) {
                 Sealed(
                     pack, accent, stage, pull.value, error, result == null,
@@ -237,7 +240,7 @@ fun PackOpening(
                                 val offset = index - (cards.size - 1) / 2f
                                 FanSlot(
                                     card = cards[index], index = index, accent = pack.accent, width = cardW,
-                                    arcOffset = if (arc) offset else 0f, dealOffset = offset, screenH = maxHeight,
+                                    arcOffset = if (arc) offset else 0f, dealOffset = offset, screenH = screenH,
                                     flipped = index in flipped, charging = charging == index,
                                     burst = burst?.takeIf { it.index == index }?.text,
                                     onClick = { if (index in flipped) onZoom(cards[index]) else flip(index) },
@@ -562,11 +565,9 @@ private fun BurstText(text: String, rarity: String, modifier: Modifier) {
 }
 
 /** Lets an sfx word be wider than its card without wrapping. */
-private fun Modifier.wrapUnbounded(): Modifier = this.then(Modifier.layoutUnbounded())
-
-private fun Modifier.layoutUnbounded(): Modifier = androidx.compose.ui.layout.layout { measurable, constraints ->
-    val p = measurable.measure(constraints.copy(minWidth = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity))
-    val w = p.width.coerceAtMost(constraints.maxWidth.takeIf { it != androidx.compose.ui.unit.Constraints.Infinity } ?: p.width)
+private fun Modifier.wrapUnbounded(): Modifier = this.layout { measurable, constraints ->
+    val p = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+    val w = if (constraints.hasBoundedWidth) minOf(p.width, constraints.maxWidth) else p.width
     layout(w, p.height) { p.place((w - p.width) / 2, 0) }
 }
 

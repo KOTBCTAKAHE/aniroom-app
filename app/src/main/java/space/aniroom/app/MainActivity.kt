@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
         return super.dispatchTouchEvent(ev)
     }
 
-    override fun dispatchKeyEvent(event: android.view.KeyEvent?): Boolean {
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         space.aniroom.app.util.UserActivity.mark()
         return super.dispatchKeyEvent(event)
     }
